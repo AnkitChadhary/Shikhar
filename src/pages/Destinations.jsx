@@ -1,0 +1,125 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Calendar, MapPin, Mountain, Star } from 'lucide-react';
+import { DESTINATIONS, STATES } from '../data/destinations.js';
+import { formatINR } from '../utils/format.js';
+
+export default function Destinations() {
+  const [activeState, setActiveState] = useState('All');
+
+  const filtered =
+    activeState === 'All'
+      ? DESTINATIONS
+      : DESTINATIONS.filter((d) => d.state === activeState);
+
+  return (
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+      <div className="max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42AF90]">
+          Explore the Himalayas
+        </p>
+        <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#0B2E33] mt-2">
+          Popular destinations across <span className="italic">both states</span>
+        </h1>
+        <p className="text-[#55615E] mt-3 text-base">
+          Discover tranquil lakes, snow valleys, sacred temples, and timeless mountain villages
+          across Himachal Pradesh and Uttarakhand.
+        </p>
+      </div>
+
+      {/* State filter pills */}
+      <div className="mt-8 flex items-center gap-2 flex-wrap">
+        {STATES.map((st) => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setActiveState(st)}
+            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+              activeState === st
+                ? 'bg-[#0B2E33] text-white'
+                : 'bg-white border border-[#E4E6E1] text-[#55615E] hover:border-[#42AF90] hover:text-[#151A18]'
+            }`}
+          >
+            {st}
+          </button>
+        ))}
+      </div>
+
+      {/* Grid */}
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map((dest) => (
+          <article
+            key={dest.id}
+            className="bg-white rounded-3xl border border-[#E4E6E1] overflow-hidden flex flex-col group hover:shadow-lg transition-all"
+          >
+            <div className="relative aspect-[4/3] overflow-hidden bg-[#EEF3EF]">
+              <img
+                src={dest.image}
+                alt={dest.name}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.src = dest.fallbackImage;
+                }}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span className="absolute top-3.5 left-3.5 rounded-full bg-white/92 backdrop-blur-sm px-3 py-1 text-xs font-medium text-[#0B2E33]">
+                {dest.state}
+              </span>
+              <span className="absolute bottom-3 right-3.5 inline-flex items-center gap-1 rounded-full bg-[#0B2E33]/80 text-white px-2.5 py-1 text-xs">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                {dest.rating}
+              </span>
+            </div>
+
+            <div className="p-5 flex flex-col flex-1">
+              <h2 className="text-xl font-bold text-[#151A18]">{dest.name}</h2>
+              <p className="text-sm text-[#55615E] mt-1.5 leading-relaxed">{dest.tagline}</p>
+
+              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#55615E]">
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-[#42AF90]" />
+                  Best: {dest.bestSeason}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Mountain className="w-3.5 h-3.5 text-[#42AF90]" />
+                  {dest.altitude}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#42AF90]" />
+                  {dest.idealDays}
+                </span>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {dest.highlights.slice(0, 3).map((h) => (
+                  <span
+                    key={h}
+                    className="rounded-full bg-[#EEF3EF] px-2.5 py-1 text-[11px] font-medium text-[#134E4A]"
+                  >
+                    {h}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-[#E4E6E1] flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] text-[#55615E] block">Tours from</span>
+                  <span className="text-lg font-bold text-[#0B2E33]">
+                    {formatINR(dest.startingPrice)}
+                  </span>
+                </div>
+                <Link
+                  to={`/packages?q=${encodeURIComponent(dest.name.split(' ')[0])}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#42AF90] hover:bg-[#349579] text-white px-4 py-2 text-sm font-semibold transition-colors"
+                >
+                  View Tours
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
