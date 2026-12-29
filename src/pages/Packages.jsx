@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import PackageCard from '../components/PackageCard.jsx';
+import Seo from '../components/Seo.jsx';
 import { PACKAGE_CATEGORIES, PACKAGES } from '../data/packages.js';
 import { formatINR } from '../utils/format.js';
 
@@ -58,6 +59,11 @@ export default function Packages() {
 
   return (
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16">
+      <Seo
+        title="Tour Packages — Himachal & Uttarakhand"
+        description="Browse curated Himachal Pradesh and Uttarakhand tour packages by category, state, duration, and INR budget. Easy 20% token reservation."
+        path="/packages"
+      />
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42AF90]">
           Book &amp; Reserve Online
@@ -106,7 +112,7 @@ export default function Packages() {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               aria-label="Sort packages"
-              className="w-full rounded-full border border-[#E4E6E1] bg-[#FAF9F5] px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#42AF90]"
+              className="w-full rounded-full border border-[#E4E6E1] bg-[#FAF9F5] pl-4 pr-8 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#42AF90]"
             >
               <option value="recommended">Recommended</option>
               <option value="price-asc">Price: Low → High</option>

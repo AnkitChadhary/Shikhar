@@ -7,18 +7,108 @@ function assertClient() {
   return supabase;
 }
 
-export async function upsertUserProfile({ id, fullName, email, phone = null, city = null }) {
-  const client = assertClient();
-  const { error } = await client.from('profiles').upsert(
-    {
-      id,
-      full_name: fullName || email.split('@')[0],
-      email,
-      phone,
-      city,
-    },
-    { onConflict: 'id' }
+function isMissingColumnError(error, columnName) {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const msg = String(error.message || '').toLowerCase();
+  const col = columnName.toLowerCase();
+  return (
+    code === '42703' ||
+    code === 'PGRST204' ||
+    (msg.includes('schema cache') && msg.includes(col)) ||
+    (msg.includes('column') && msg.includes(col) && msg.includes('does not exist'))
   );
+}
+
+export async function fetchUserProfile(userId) {
+  const client = assertClient();
+  const { data, error } = await client
+    .from('profiles')
+    .select('id, full_name, email, phone, city, onboarding_completed, created_at, updated_at')
+    .eq('id', userId)
+    .maybeSingle();
+
+  // Gracefully fall back if onboarding_completed migration has not been applied in Supabase yet
+  if (isMissingColumnError(error, 'onboarding_completed')) {
+    const legacy = await client
+      .from('profiles')
+      .select('id, full_name, email, phone, city, created_at, updated_at')
+      .eq('id', userId)
+      .maybeSingle();
+    if (legacy.error) throw legacy.error;
+    return legacy.data
+      ? {
+          ...legacy.data,
+          onboarding_completed: Boolean(legacy.data.full_name?.trim()),
+          _legacySchema: true,
+        }
+      : null;
+  }
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertUserProfile({
+  id,
+  fullName,
+  email = undefined,
+  phone = undefined,
+  city = undefined,
+  onboardingCompleted = undefined,
+}) {
+  const client = assertClient();
+  if (!id) throw new Error('Authenticated user ID is required.');
+
+  const existing = await fetchUserProfile(id);
+  const cleanName = (fullName || '').trim();
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : undefined;
+  const cleanPhone = typeof phone === 'string' ? phone.trim() : undefined;
+  const cleanCity = typeof city === 'string' ? city.trim() : undefined;
+
+  // Never overwrite existing profile fields with empty or null values
+  const fields = {};
+  if (cleanName) {
+    fields.full_name = cleanName;
+  } else if (!existing?.full_name) {
+    fields.full_name = cleanEmail ? cleanEmail.split('@')[0] : 'Traveler';
+  }
+  if (cleanEmail) fields.email = cleanEmail;
+  if (cleanPhone) fields.phone = cleanPhone;
+  if (cleanCity) fields.city = cleanCity;
+  if (typeof onboardingCompleted === 'boolean' && !existing?._legacySchema) {
+    fields.onboarding_completed = onboardingCompleted;
+  }
+
+  const runWrite = async (payload) => {
+    if (existing) {
+      return client.from('profiles').update(payload).eq('id', id);
+    }
+    return client.from('profiles').insert({ id, ...payload });
+  };
+
+  let activePayload = { ...fields };
+  let { error } = await runWrite(activePayload);
+
+  // PostgREST schema cache (PGRST204) / Postgres (42703) fallback if migration isn't run yet
+  if (isMissingColumnError(error, 'onboarding_completed') && 'onboarding_completed' in activePayload) {
+    delete activePayload.onboarding_completed;
+    const retry = await runWrite(activePayload);
+    error = retry.error;
+  }
+
+  // Legacy NOT NULL email constraint on INSERT prior to running the migration
+  if (error && error.code === '23502' && !existing && !('email' in activePayload)) {
+    activePayload = { ...activePayload, email: '' };
+    const retry = await client.from('profiles').insert({ id, ...activePayload });
+    error = retry.error;
+  }
+
+  // Strictly idempotent: if a concurrent request created the profile row first (PK 23505), update safely
+  if (error && error.code === '23505') {
+    const retryUpdate = await client.from('profiles').update(activePayload).eq('id', id);
+    error = retryUpdate.error;
+  }
+
   if (error) throw error;
 }
 
