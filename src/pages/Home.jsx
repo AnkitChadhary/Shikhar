@@ -110,10 +110,10 @@ export default function Home() {
                 <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </Link>
               <Link
-                to="/plan"
+                to="/book"
                 className="inline-flex items-center justify-center rounded-full bg-white/14 hover:bg-white/24 text-white border border-white/55 backdrop-blur-sm px-6 py-3.5 text-sm sm:text-[15px] font-medium transition-colors"
               >
-                Plan Your Trip
+                Plan &amp; Book
               </Link>
             </div>
           </div>
@@ -386,10 +386,10 @@ export default function Home() {
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
-                to="/plan"
+                to="/book"
                 className="inline-flex items-center gap-2 rounded-full bg-[#42AF90] hover:bg-[#349579] text-white px-7 py-3.5 text-sm font-semibold transition-colors"
               >
-                Plan Your Trip
+                Plan &amp; Book
                 <ArrowRight aria-hidden="true" className="w-4 h-4" />
               </Link>
               <Link

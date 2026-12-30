@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,6 +28,12 @@ function addDaysISO(offsetDays) {
 }
 
 const DRAFT_KEY = 'shikhar_custom_trip_draft_v1';
+const VALID_BOOKING_TYPES = new Set([
+  'complete_trip',
+  'hotel_only',
+  'transport_only',
+  'guide_only',
+]);
 
 function getStepsForMode(bookingType) {
   if (bookingType === 'hotel_only') {
@@ -67,6 +73,9 @@ function getStepsForMode(bookingType) {
 
 export default function PlanTrip() {
   const { user, openAuthModal, showToast } = useApp();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTypeParam = searchParams.get('type');
+  const validUrlType = VALID_BOOKING_TYPES.has(urlTypeParam) ? urlTypeParam : null;
 
   const [catalog, setCatalog] = useState({
     destinations: [],
@@ -85,8 +94,13 @@ export default function PlanTrip() {
     }
   }, []);
 
-  const [bookingType, setBookingType] = useState(initialDraft?.bookingType || 'complete_trip');
-  const [stepIdx, setStepIdx] = useState(initialDraft?.stepIdx || 0);
+  const initialBookingType = validUrlType || initialDraft?.bookingType || 'complete_trip';
+  const urlChangedDraftType = Boolean(
+    validUrlType && initialDraft?.bookingType && validUrlType !== initialDraft.bookingType
+  );
+
+  const [bookingType, setBookingType] = useState(initialBookingType);
+  const [stepIdx, setStepIdx] = useState(urlChangedDraftType ? 0 : (initialDraft?.stepIdx || 0));
   const [destinationId, setDestinationId] = useState(initialDraft?.destinationId || 'manali');
   const [startDate, setStartDate] = useState(initialDraft?.startDate || addDaysISO(10));
   const [endDate, setEndDate] = useState(initialDraft?.endDate || addDaysISO(14));
@@ -215,11 +229,29 @@ export default function PlanTrip() {
     }));
   }, [startDate, endDate, activeDestination?.name, totalGuests]);
 
+  // Respect ?type=... when navigating directly from the Unified Booking Hub
+  useEffect(() => {
+    if (!validUrlType) return;
+    if (validUrlType === 'transport_only') {
+      setTransport((prev) => (prev.included ? prev : { ...prev, included: true }));
+    }
+    if (validUrlType === 'guide_only') {
+      setGuideSelection((prev) => (prev.included ? prev : { ...prev, included: true }));
+    }
+    if (validUrlType !== bookingType) {
+      setBookingType(validUrlType);
+      setStepIdx(0);
+      setStepError('');
+      setConfirmation(null);
+    }
+  }, [validUrlType]);
+
   const changeBookingType = (nextType) => {
     setBookingType(nextType);
     setStepIdx(0);
     setStepError('');
     setConfirmation(null);
+    setSearchParams({ type: nextType }, { replace: true });
     if (nextType === 'transport_only') {
       setTransport((prev) => ({ ...prev, included: true }));
     }
@@ -383,7 +415,7 @@ export default function PlanTrip() {
     }
 
     if (!user) {
-      openAuthModal('/plan');
+      openAuthModal(`/plan?type=${bookingType}`);
       showToast('Please sign in with OTP to submit and track your booking request.', 'info');
       return;
     }
@@ -499,6 +531,15 @@ export default function PlanTrip() {
       />
 
       {/* Header */}
+      <div className="mb-4 flex justify-center sm:justify-start">
+        <Link
+          to="/book"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#55615E] hover:text-[#0B2E33] transition-colors"
+        >
+          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
+          All Booking Options
+        </Link>
+      </div>
       <div className="text-center max-w-2xl mx-auto">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF3EF] text-[#134E4A] px-3.5 py-1 text-xs font-semibold">
           <Sparkles aria-hidden="true" className="w-3.5 h-3.5 text-[#42AF90]" />
@@ -560,8 +601,8 @@ export default function PlanTrip() {
             Booking request received!
           </h2>
           <p className="text-sm text-[#55615E] max-w-md mx-auto">
-            Your request is saved as <strong>Pending</strong>. Our team will verify hotel and
-            provider availability before confirming your reservation or requesting payment.
+            Your request is pending review. Our team will confirm hotel and service availability
+            before final confirmation.
           </p>
           <div className="inline-block rounded-2xl bg-[#FAF9F5] border border-[#E4E6E1] px-6 py-4 text-sm space-y-1">
             <p className="text-xs uppercase tracking-wider text-[#55615E]">Booking Reference</p>
@@ -933,7 +974,7 @@ export default function PlanTrip() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => openAuthModal('/plan')}
+                      onClick={() => openAuthModal(`/plan?type=${bookingType}`)}
                       className="rounded-full bg-[#0B2E33] text-white px-4 py-2 font-semibold whitespace-nowrap cursor-pointer"
                     >
                       Sign In with OTP

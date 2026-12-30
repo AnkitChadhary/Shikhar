@@ -147,6 +147,7 @@ export default function Footer() {
         <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/70">
           <p>© {new Date().getFullYear()} {SITE_CONFIG.fullName}.</p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link to="/book" className="hover:text-white">Plan &amp; Book</Link>
             <Link to="/about" className="hover:text-white">About Us</Link>
             <Link to="/contact" className="hover:text-white">Contact</Link>
             <Link to="/journeys" className="hover:text-white">Your Journeys</Link>

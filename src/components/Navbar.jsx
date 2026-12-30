@@ -114,10 +114,10 @@ export default function Navbar({ overlaid = false }) {
           </button>
 
           <Link
-            to="/plan"
+            to="/book"
             className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold bg-[#42AF90] hover:bg-[#349579] text-white transition-colors shadow-sm whitespace-nowrap"
           >
-            Plan Your Trip
+            Plan &amp; Book
           </Link>
 
           {user ? (
@@ -277,10 +277,10 @@ export default function Navbar({ overlaid = false }) {
               </div>
 
               <Link
-                to="/plan"
+                to="/book"
                 className="mt-5 w-full inline-flex items-center justify-center py-3 rounded-full bg-[#42AF90] hover:bg-[#349579] text-white text-sm font-semibold"
               >
-                Plan Your Trip
+                Plan &amp; Book
               </Link>
             </div>
 

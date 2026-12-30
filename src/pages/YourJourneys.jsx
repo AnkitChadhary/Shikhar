@@ -92,10 +92,10 @@ export default function YourJourneys() {
                 Custom Trip &amp; Standalone Service Requests
               </h2>
               <Link
-                to="/plan"
+                to="/book"
                 className="text-xs font-semibold text-[#134E4A] hover:underline"
               >
-                + New Custom Request
+                + Plan &amp; Book
               </Link>
             </div>
             <MyTripRequestsSection />

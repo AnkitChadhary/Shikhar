@@ -142,10 +142,10 @@ export default function MyTripRequestsSection() {
           Build a complete Himalayan trip or book a standalone hotel, cab, or guide.
         </p>
         <Link
-          to="/plan"
+          to="/book"
           className="inline-flex rounded-full bg-[#42AF90] hover:bg-[#349579] text-white px-6 py-2.5 text-sm font-semibold"
         >
-          Customize a Trip
+          Plan &amp; Book
         </Link>
       </div>
     );

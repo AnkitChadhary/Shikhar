@@ -11,6 +11,7 @@ const DestinationDetail = lazy(() => import('./pages/DestinationDetail.jsx'));
 const Packages = lazy(() => import('./pages/Packages.jsx'));
 const PackageDetail = lazy(() => import('./pages/PackageDetail.jsx'));
 const PlanTrip = lazy(() => import('./pages/PlanTrip.jsx'));
+const BookingHub = lazy(() => import('./pages/BookingHub.jsx'));
 const YourJourneys = lazy(() => import('./pages/YourJourneys.jsx'));
 const About = lazy(() => import('./pages/About.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/destinations/:id" element={<DestinationDetail />} />
             <Route path="/packages" element={<Packages />} />
             <Route path="/packages/:id" element={<PackageDetail />} />
+            <Route path="/book" element={<BookingHub />} />
             <Route path="/plan" element={<PlanTrip />} />
             <Route path="/journeys" element={<YourJourneys />} />
             <Route path="/about" element={<About />} />

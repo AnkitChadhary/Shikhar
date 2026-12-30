@@ -21,17 +21,26 @@ export default function Destinations() {
         path="/destinations"
       />
 
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42AF90]">
-          Explore the Himalayas
-        </p>
-        <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#0B2E33] mt-2">
-          Popular destinations across <span className="italic">both states</span>
-        </h1>
-        <p className="text-[#55615E] mt-3 text-base">
-          Discover tranquil lakes, snow valleys, sacred temples, and timeless mountain villages
-          across Himachal Pradesh and Uttarakhand.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42AF90]">
+            Explore the Himalayas
+          </p>
+          <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#0B2E33] mt-2">
+            Popular destinations across <span className="italic">both states</span>
+          </h1>
+          <p className="text-[#55615E] mt-3 text-base">
+            Discover tranquil lakes, snow valleys, sacred temples, and timeless mountain villages
+            across Himachal Pradesh and Uttarakhand.
+          </p>
+        </div>
+        <Link
+          to="/book"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#42AF90] hover:bg-[#349579] text-white px-6 py-3 text-sm font-semibold whitespace-nowrap transition-colors self-start md:self-auto"
+        >
+          Plan &amp; Book
+          <ArrowRight aria-hidden="true" className="w-4 h-4" />
+        </Link>
       </div>
 
       {/* State filter pills */}

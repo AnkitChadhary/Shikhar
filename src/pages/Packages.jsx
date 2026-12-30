@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import PackageCard from '../components/PackageCard.jsx';
 import Seo from '../components/Seo.jsx';
 import { PACKAGE_CATEGORIES, PACKAGES } from '../data/packages.js';
@@ -64,17 +64,26 @@ export default function Packages() {
         description="Browse curated Himachal Pradesh and Uttarakhand tour packages by category, state, duration, and INR budget. Easy 20% token reservation."
         path="/packages"
       />
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42AF90]">
-          Book &amp; Reserve Online
-        </p>
-        <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#0B2E33] mt-2">
-          Curated tour <span className="italic">packages</span>
-        </h1>
-        <p className="text-[#55615E] mt-3 text-base">
-          Transparent INR pricing, verified mountain stays, and flexible 20% token reservation on
-          every tour.
-        </p>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42AF90]">
+            Book &amp; Reserve Online
+          </p>
+          <h1 className="font-editorial text-4xl sm:text-5xl font-semibold text-[#0B2E33] mt-2">
+            Curated tour <span className="italic">packages</span>
+          </h1>
+          <p className="text-[#55615E] mt-3 text-base">
+            Transparent INR pricing, verified mountain stays, and flexible 20% token reservation on
+            every tour.
+          </p>
+        </div>
+        <Link
+          to="/book"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0B2E33]/20 bg-white hover:border-[#42AF90] hover:bg-[#EEF3EF] text-[#0B2E33] px-5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors self-start md:self-auto"
+        >
+          Plan &amp; Book Custom Trip
+          <ArrowRight aria-hidden="true" className="w-4 h-4 text-[#42AF90]" />
+        </Link>
       </div>
 
       {/* Filter Toolbar */}

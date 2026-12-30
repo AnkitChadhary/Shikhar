@@ -567,6 +567,14 @@ export default function PackageDetail() {
               <ShieldCheck className="w-3.5 h-3.5 text-[#42AF90]" />
               Free date reschedule up to 14 days prior
             </p>
+            <div className="pt-2 border-t border-[#E4E6E1] text-center">
+              <Link
+                to="/book"
+                className="text-xs font-semibold text-[#134E4A] hover:underline"
+              >
+                Want a custom trip or standalone stay/cab/guide? Plan &amp; Book →
+              </Link>
+            </div>
           </div>
         </aside>
       </div>
