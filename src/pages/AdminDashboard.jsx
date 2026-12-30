@@ -328,7 +328,12 @@ export default function AdminDashboard() {
                           <div className="rounded-2xl bg-[#FAF9F5] p-3 space-y-2">
                             <p className="font-bold text-[#0B2E33] flex items-center gap-1">
                               <Car className="w-3.5 h-3.5 text-[#42AF90]" />
-                              {tr.trip_type === 'round_trip' ? 'Round-Trip' : 'One-Way'} {tr.vehicle_type}
+                              {tr.trip_type === 'round_trip'
+                                ? 'Round Trip'
+                                : tr.trip_type === 'one_way'
+                                  ? 'One Way'
+                                  : 'Trip type unavailable'}{' '}
+                              {tr.vehicle_type}
                             </p>
                             <p className="text-[#55615E]">
                               {tr.pickup_city} ({tr.pickup_option}) → {tr.destination}

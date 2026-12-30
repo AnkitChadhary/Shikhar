@@ -124,17 +124,65 @@ export async function submitCustomTripRequest(payload) {
   return data;
 }
 
+// PostgREST returns reverse embeds via composite FKs (e.g. (trip_request_id, user_id))
+// as arrays ([{ ... }]) even when trip_request_id is UNIQUE. Unwrap safely to one object.
+function unwrapSingle(value) {
+  if (Array.isArray(value)) return value.length > 0 ? value[0] : null;
+  return value ?? null;
+}
+
+export function normalizeTripRequest(req) {
+  if (!req || typeof req !== 'object') return req;
+  const rawHotel = unwrapSingle(req.hotel_booking_requests);
+  const rawTransport = unwrapSingle(req.transport_requests);
+  const rawGuide = unwrapSingle(req.guide_requests);
+
+  return {
+    ...req,
+    destinations: unwrapSingle(req.destinations),
+    hotel_booking_requests: rawHotel
+      ? {
+          ...rawHotel,
+          hotels: unwrapSingle(rawHotel.hotels),
+          hotel_room_types: unwrapSingle(rawHotel.hotel_room_types),
+        }
+      : null,
+    transport_requests: rawTransport,
+    guide_requests: rawGuide
+      ? {
+          ...rawGuide,
+          tour_guides: unwrapSingle(rawGuide.tour_guides),
+        }
+      : null,
+  };
+}
+
 export async function fetchMyTripRequests(userId) {
-  if (!supabase || !userId) return { items: [], serviceUnavailable: false };
+  if (!supabase || !userId) return { items: [], serviceUnavailable: false, errorMessage: null };
 
   const { data, error } = await supabase
     .from('trip_requests')
     .select(`
       *,
       destinations (id, name, state, image_url),
-      hotel_booking_requests (*, hotels (name, category, address), hotel_room_types (room_name, estimated_price_per_night)),
-      transport_requests (*),
-      guide_requests (*, tour_guides (name, specialization, languages))
+      hotel_booking_requests (
+        id, hotel_id, room_type_id, check_in, check_out, rooms, guests,
+        estimated_amount, provider_confirmation_ref, status,
+        hotels (id, name, category, address),
+        hotel_room_types (id, room_name, max_occupancy, estimated_price_per_night)
+      ),
+      transport_requests (
+        id, trip_type, pickup_option, pickup_city, pickup_location, destination,
+        departure_date, departure_time, return_date, return_pickup_location,
+        return_destination, return_time, vehicle_type, passengers,
+        special_requests, estimated_amount, provider_confirmation_ref, status
+      ),
+      guide_requests (
+        id, guide_id, destination_id, guide_language, preferred_activities,
+        start_date, end_date, group_size, special_requirements,
+        estimated_amount, provider_confirmation_ref, status,
+        tour_guides (id, name, specialization, languages)
+      )
     `)
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
@@ -142,12 +190,26 @@ export async function fetchMyTripRequests(userId) {
   if (error) {
     const category = classifyDbError(error);
     logDevDiagnostic('fetchMyTripRequests', error, category);
-    if (category === 'missing_relation_or_rpc' || category === 'missing_column' || category === 'rls_denied') {
-      return { items: [], serviceUnavailable: true };
+    if (category === 'auth_required') {
+      throw new Error('Please sign in again to view your bookings.');
     }
-    throw new Error("We couldn't load the booking service. Please try again.");
+    if (category === 'network') {
+      throw new Error('Network error while loading your bookings. Please check your connection and try again.');
+    }
+    if (category === 'missing_relation_or_rpc' || category === 'missing_column' || category === 'rls_denied') {
+      return {
+        items: [],
+        serviceUnavailable: true,
+        errorMessage: "We couldn't load your booking details right now. Please try again.",
+      };
+    }
+    throw new Error(error.message || "We couldn't load your booking details right now. Please try again.");
   }
-  return { items: data || [], serviceUnavailable: false };
+  return {
+    items: (data || []).map(normalizeTripRequest),
+    serviceUnavailable: false,
+    errorMessage: null,
+  };
 }
 
 export async function requestTripCancellation(tripRequestId, reason = '') {
@@ -197,7 +259,7 @@ export async function adminFetchAllTripRequests() {
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return data || [];
+  return (data || []).map(normalizeTripRequest);
 }
 
 export async function adminUpdateSubServiceStatus({ table, id, status, providerRef }) {
