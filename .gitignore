@@ -1,7 +1,14 @@
 node_modules
 dist
+.vercel
 .env
 .env.local
+.env.production
 .env.*.local
+*.pem
+*.key
+*.dump
+*.backup
+*.sql.bak
 *.log
 .DS_Store

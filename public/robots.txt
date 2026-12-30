@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /reset-password
+Disallow: /journeys
+Disallow: /admin
+
+Sitemap: https://shikhar-ruby-chi.vercel.app/sitemap.xml
